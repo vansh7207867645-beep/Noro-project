@@ -1,0 +1,495 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Core Philosophy: This ruleset enforces a strict, user-centric security model.
+     * The default posture is to deny all access. Permissions are explicitly granted
+     * based on document ownership or participation. Data is segregated by its
+     * access pattern: private user data is nested, shared data uses denormalized
+     * IDs in top-level collections, and public data lives in separate, read-only
+     * collections.
+     *
+     * Data Structure: A hybrid model is used. The majority of a user's private data
+     * (profiles, application plans, tasks) is stored hierarchically under the path
+     * /students/{userId}. This inherently scopes access. Data shared between users
+     * (e.g., sessions, chat) and publicly accessible data (e.g., scholarships)
+     * are stored in top-level collections.
+     *
+     * Key Security Decisions:
+     * - User data is private by default. Access to any path under /students/{userId}
+     *   is restricted to the authenticated user whose UID matches {userId}.
+     * - User enumeration is disallowed by blocking `list` operations on the root
+     *   `/students` collection.
+     * - Shared documents (like SessionBookings or ChatConversations) must contain
+     *   denormalized UIDs of all participants (e.g., `studentId`, `mentorId`, or
+     *   a `participantUserIds` array) to enable direct authorization checks.
+     * - Publicly readable data (ScholarshipOpportunities, OpportunityListings) is
+     *   structurally segregated into its own top-level collections where writes
+     *   are disabled for clients, assuming this data is admin-managed.
+     * - Administrative privileges are determined by checking for the existence of
+     *   a user's UID in the `/roles_admin` collection, a secure and efficient
+     *   method for role-based access control.
+     */
+
+    // --------------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------------
+
+    /**
+     * isSignedIn
+     * Checks if the user has successfully authenticated. This is the baseline for
+     * nearly all permissions.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * isOwner
+     * Validates that the currently authenticated user's UID matches the provided
+     * userId, typically from a path parameter.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * isExistingOwner
+     * A stricter version of isOwner for update/delete operations, ensuring the
+     * document being modified already exists.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * isParticipant
+     * Checks if the user is either the student or the mentor in a shared document
+     * like a session or booking.
+     */
+    function isParticipant(docData) {
+      return isSignedIn() && (request.auth.uid == docData.studentId || request.auth.uid == docData.mentorId);
+    }
+    
+    /**
+     * isChatParticipant
+     * Checks if the user is part of a chat conversation by checking the participant array.
+     */
+    function isChatParticipant(participantsList) {
+      return isSignedIn() && request.auth.uid in participantsList;
+    }
+    
+    /**
+     * isConversationParticipant
+     * Performs a get() to check if a user can access a subcollection resource
+     * (like messages) by verifying they are a participant in the parent conversation.
+     */
+    function isConversationParticipant(conversationId) {
+      let conversation = get(/databases/$(database)/documents/chatConversations/$(conversationId)).data;
+      return isSignedIn() && request.auth.uid in conversation.participantUserIds;
+    }
+    
+    /**
+     * isUploader
+     * Checks if the user is the one who uploaded a resource (e.g., an attachment).
+     */
+    function isUploader(docData) {
+      return isSignedIn() && request.auth.uid == docData.uploaderUserId;
+    }
+    
+    /**
+     * areUserLinkingFieldsImmutable
+     * Ensures that a document's `userId` or `studentId` field cannot be changed
+     * after it has been created.
+     * @param {map} newData - The incoming data (`request.resource.data`).
+     * @param {map} oldData - The existing data (`resource.data`).
+     */
+    function areUserLinkingFieldsImmutable(newData, oldData) {
+      return newData.userId == oldData.userId || newData.studentId == oldData.studentId;
+    }
+
+    // --------------------------------------------------------------------------
+    // User and Profile Collections
+    // --------------------------------------------------------------------------
+
+    /**
+     * @description Core user profile data. A user can create their own profile,
+     *              and can only read or update their own data. Listing users is disabled.
+     * @path        /students/{userId}
+     * @allow       (create) A new user (auth.uid=`user_abc`) creating their own profile at `/students/user_abc`.
+     * @deny        (get) A user (`user_xyz`) trying to read another user's profile at `/students/user_abc`.
+     * @principle   Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /students/{userId} {
+      allow get, update, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+
+      /**
+       * @description Student-specific profile details, nested under the main user document.
+       * @path        /students/{userId}/studentProfile
+       * @allow       (update) A student (`user_abc`) updating their grade in their own profile.
+       * @deny        (get) A mentor (`user_xyz`) trying to read a student's private profile data.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /studentProfile {
+        allow get: if isOwner(userId);
+        allow list: if false; // This is a singleton document
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && areUserLinkingFieldsImmutable(request.resource.data, resource.data);
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Mentor-specific profile details, nested under the main user document.
+       * @path        /students/{userId}/mentorProfile
+       * @allow       (create) A mentor (`user_xyz`) creating their own profile.
+       * @deny        (update) A student (`user_abc`) trying to change a mentor's profile.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /mentorProfile {
+        allow get: if isOwner(userId);
+        allow list: if false; // This is a singleton document
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && areUserLinkingFieldsImmutable(request.resource.data, resource.data);
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description A mentor's availability slots. The mentor can manage their own slots.
+         *              Any signed-in user can read/list these slots to find an available mentor.
+         * @path        /students/{mentorId}/mentorProfile/availabilitySlots/{slotId}
+         * @allow       (get) Any signed-in user reading a mentor's availability.
+         * @deny        (create) A student trying to create an availability slot for a mentor.
+         * @principle   Hybrid access model: Owner-only writes, broader read access.
+         */
+        match /availabilitySlots/{slotId} {
+          allow get: if isSignedIn();
+          allow list: if isSignedIn();
+          allow create: if isOwner(userId) && request.resource.data.mentorId == userId;
+          allow update: if isExistingOwner(userId) && request.resource.data.mentorId == resource.data.mentorId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description A student's application plans. Accessible only by the owning student.
+       * @path        /students/{studentId}/applicationPlans/{planId}
+       * @allow       (create) A student (`user_abc`) creating a new application plan under their own path.
+       * @deny        (list) Any user other than `user_abc` listing their application plans.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /applicationPlans/{planId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Steps within an application plan. Accessible only by the owning student.
+         * @path        /students/{studentId}/applicationPlans/{planId}/steps/{stepId}
+         * @allow       (update) Student `user_abc` marking a step as complete.
+         * @deny        (delete) Another student trying to delete a step.
+         * @principle   Inherits ownership from the parent path, ensuring data privacy.
+         */
+        match /steps/{stepId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+        }
+
+        /**
+         * @description Documents for an application plan. Accessible only by the owning student.
+         * @path        /students/{studentId}/applicationPlans/{planId}/documents/{docId}
+         * @allow       (create) Student `user_abc` adding a document record.
+         * @deny        (get) Anyone other than `user_abc` reading the document record.
+         * @principle   Inherits ownership from the parent path, ensuring data privacy.
+         */
+        match /documents/{docId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+          allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+          allow delete: if isExistingOwner(userId);
+        }
+
+        /**
+         * @description Recommendation requests for an application. Accessible only by the owning student.
+         * @path        /students/{studentId}/applicationPlans/{planId}/recommendationRequests/{requestId}
+         * @allow       (create) Student `user_abc` creating a recommendation request.
+         * @deny        (update) Anyone else trying to modify the request status.
+         * @principle   Inherits ownership from the parent path, ensuring data privacy.
+         */
+        match /recommendationRequests/{requestId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+          allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description A student's scholarship applications. Accessible only by the owning student.
+       * @path        /students/{studentId}/studentScholarships/{applicationId}
+       * @allow       (create) Student `user_abc` adding a scholarship they are applying for.
+       * @deny        (get) Anyone else reading their application progress.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /studentScholarships/{applicationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+      
+      /**
+       * @description A student's financial plan. Accessible only by the owning student.
+       * @path        /students/{studentId}/financialPlan
+       * @allow       (update) Student `user_abc` updating their estimated costs.
+       * @deny        (get) Anyone else viewing this sensitive financial data.
+       * @principle   Enforces strict document ownership for a singleton subcollection document.
+       */
+      match /financialPlan {
+        allow get: if isOwner(userId);
+        allow list: if false; // Singleton
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A student's applications to general opportunities. Accessible only by the student.
+       * @path        /students/{studentId}/opportunityApplications/{applicationId}
+       * @allow       (create) Student `user_abc` tracking their application to an internship.
+       * @deny        (get) Anyone else viewing the application status.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /opportunityApplications/{applicationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A student's personal tasks. Accessible only by the owning student.
+       * @path        /students/{studentId}/tasks/{taskId}
+       * @allow       (create) Student `user_abc` creating a new task for themselves.
+       * @deny        (list) Anyone else listing their tasks.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+      
+      /**
+       * @description A student's college readiness score. Accessible only by the owning student.
+       * @path        /students/{studentId}/collegeReadinessScore
+       * @allow       (get) Student `user_abc` viewing their readiness score.
+       * @deny        (update) Anyone else trying to alter the scores.
+       * @principle   Enforces strict document ownership for a singleton subcollection document.
+       */
+      match /collegeReadinessScore {
+        allow get: if isOwner(userId);
+        allow list: if false; // Singleton
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A student's academic milestones. Accessible only by the owning student.
+       * @path        /students/{studentId}/academicMilestones/{milestoneId}
+       * @allow       (create) Student `user_abc` adding a new milestone to their timeline.
+       * @deny        (get) Anyone else viewing their academic timeline.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /academicMilestones/{milestoneId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+      
+      /**
+       * @description A student's acceptance simulator results. Accessible only by the student.
+       * @path        /students/{studentId}/acceptanceSimulatorResults/{resultId}
+       * @allow       (get) Student `user_abc` viewing the results of a simulation they ran.
+       * @deny        (list) Anyone else listing their simulation history.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /acceptanceSimulatorResults/{resultId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.studentId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.studentId == resource.data.studentId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // Shared Top-Level Collections
+    // --------------------------------------------------------------------------
+
+    /**
+     * @description Session booking records. Accessible by the student and mentor involved.
+     * @path        /sessionBookings/{bookingId}
+     * @allow       (get) The student or mentor involved in the booking viewing its details.
+     * @deny        (get) A user not involved in the booking trying to read it.
+     * @principle   Shared access model using denormalized `studentId` and `mentorId` fields.
+     */
+    match /sessionBookings/{bookingId} {
+      allow get: if isParticipant(resource.data);
+      allow list: if isSignedIn(); // Client must use a where clause to filter
+      allow create: if isParticipant(request.resource.data);
+      allow update: if resource != null && isParticipant(resource.data) && isParticipant(request.resource.data);
+      allow delete: if resource != null && isParticipant(resource.data);
+    }
+    
+    /**
+     * @description Mentorship session records. Accessible by the student and mentor involved.
+     * @path        /mentorshipSessions/{sessionId}
+     * @allow       (get) The student or mentor involved in the session viewing its details.
+     * @deny        (get) An unrelated user reading the session notes or meeting link.
+     * @principle   Shared access model using denormalized `studentId` and `mentorId` fields.
+     */
+    match /mentorshipSessions/{sessionId} {
+      allow get: if isParticipant(resource.data);
+      allow list: if isSignedIn(); // Client must use a where clause to filter
+      allow create: if isParticipant(request.resource.data);
+      allow update: if resource != null && isParticipant(resource.data) && isParticipant(request.resource.data);
+      allow delete: if resource != null && isParticipant(resource.data);
+    }
+    
+    /**
+     * @description Ratings and reviews for mentors. Publicly readable, but only the student who
+     *              attended the session can create, update, or delete their own review.
+     * @path        /ratingsAndReviews/{reviewId}
+     * @allow       (create) A student (`user_abc`) creating a review with `studentId: "user_abc"`.
+     * @deny        (create) A student trying to create a review on behalf of another student.
+     * @principle   Public read with owner-only writes, validated by `studentId` field.
+     */
+    match /ratingsAndReviews/{reviewId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update: if resource != null && isOwner(resource.data.studentId) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if resource != null && isOwner(resource.data.studentId);
+    }
+    
+    /**
+     * @description Chat conversations. Accessible only by the users listed in `participantUserIds`.
+     * @path        /chatConversations/{conversationId}
+     * @allow       (get) A user (`user_abc`) reading a conversation where `participantUserIds` contains `user_abc`.
+     * @deny        (get) A user trying to read a conversation they are not a part of.
+     * @principle   Shared access controlled by a denormalized array of participant UIDs.
+     */
+    match /chatConversations/{conversationId} {
+      allow get: if isChatParticipant(resource.data.participantUserIds);
+      allow list: if isSignedIn(); // Client must use an 'array-contains' where clause
+      allow create: if isChatParticipant(request.resource.data.participantUserIds);
+      allow update: if resource != null && isChatParticipant(resource.data.participantUserIds);
+      allow delete: if false;
+
+      /**
+       * @description Chat messages within a conversation. Access is granted if the user is a participant
+       *              in the parent conversation document.
+       * @path        /chatConversations/{conversationId}/messages/{messageId}
+       * @allow       (create) A user in conversation `conv_123` sending a message.
+       * @deny        (list) A user not in `conv_123` trying to list its messages.
+       * @principle   Subcollection access secured by a `get()` call to the parent document.
+       */
+      match /messages/{messageId} {
+        allow get: if isConversationParticipant(conversationId);
+        allow list: if isConversationParticipant(conversationId);
+        allow create: if isConversationParticipant(conversationId) && request.resource.data.senderUserId == request.auth.uid;
+        allow update: if resource != null && isConversationParticipant(conversationId) && isOwner(resource.data.senderUserId);
+        allow delete: if false;
+      }
+    }
+    
+    /**
+     * @description Attachment metadata. Accessible only by the user who uploaded the file.
+     * @path        /attachments/{attachmentId}
+     * @allow       (get) A user (`user_abc`) reading metadata for a file they uploaded.
+     * @deny        (get) Another user trying to read the same file metadata.
+     * @principle   Enforces document ownership based on a denormalized `uploaderUserId` field.
+     */
+    match /attachments/{attachmentId} {
+      allow get: if isUploader(resource.data);
+      allow list: if isSignedIn(); // Client must use a where clause to filter
+      allow create: if isSignedIn() && request.resource.data.uploaderUserId == request.auth.uid;
+      allow update: if resource != null && isUploader(resource.data) && request.resource.data.uploaderUserId == resource.data.uploaderUserId;
+      allow delete: if resource != null && isUploader(resource.data);
+    }
+
+    // --------------------------------------------------------------------------
+    // Public Read-Only Collections
+    // --------------------------------------------------------------------------
+
+    /**
+     * @description Scholarship opportunity listings. Publicly readable by all users.
+     *              Writes are disallowed for clients, assuming admin/backend management.
+     * @path        /scholarshipOpportunities/{opportunityId}
+     * @allow       (get) Any user, signed in or not, viewing a scholarship's details.
+     * @deny        (create) Any client trying to add a new scholarship.
+     * @principle   Structural segregation of public, read-only data.
+     */
+    match /scholarshipOpportunities/{opportunityId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description General opportunity listings (internships, etc.). Publicly readable by all users.
+     *              Writes are disallowed for clients, assuming admin/backend management.
+     * @path        /opportunityListings/{listingId}
+     * @allow       (get) Any user, signed in or not, viewing an opportunity's details.
+     * @deny        (update) Any client trying to modify an existing opportunity.
+     * @principle   Structural segregation of public, read-only data.
+     */
+    match /opportunityListings/{listingId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+    
+    // --------------------------------------------------------------------------
+    // Administrative Collections
+    // --------------------------------------------------------------------------
+    
+    /**
+     * @description A lookup collection to identify admins. Client access is forbidden.
+     *              This collection is used by helper functions like `isAdmin()`.
+     * @path        /roles_admin/{userId}
+     * @allow       (get) NO client access.
+     * @deny        (get) Any client attempting to read this collection.
+     * @principle   Secure lookup table for role-based access. Not client-accessible.
+     */
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+  }
+}

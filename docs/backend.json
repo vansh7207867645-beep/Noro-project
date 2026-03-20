@@ -1,0 +1,1966 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user of the Nexus Navigator platform, serving as a base for both students and mentors.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login and notifications.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user on the platform (e.g., Student, Mentor, Admin).",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        },
+        "publicKey": {
+          "type": "string",
+          "description": "The user's public key for End-to-End Encryption in chat."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "role",
+        "createdAt",
+        "publicKey"
+      ]
+    },
+    "StudentProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentProfile",
+      "type": "object",
+      "description": "Stores specific profile details for a student user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudentProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity. (Relationship: UserProfile 1:1 StudentProfile)"
+        },
+        "grade": {
+          "type": "number",
+          "description": "The student's current academic grade level (e.g., 9, 10, 11, 12)."
+        },
+        "country": {
+          "type": "string",
+          "description": "The student's country of residence."
+        },
+        "gpa": {
+          "type": "number",
+          "description": "The student's Grade Point Average (optional)."
+        },
+        "interests": {
+          "type": "array",
+          "description": "A list of academic or extracurricular interests of the student.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "majors": {
+          "type": "array",
+          "description": "A list of potential college majors the student is interested in.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ecHighlights": {
+          "type": "array",
+          "description": "Highlights of the student's extracurricular activities.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL to the student's profile picture.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "grade",
+        "country",
+        "interests",
+        "majors"
+      ]
+    },
+    "MentorProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MentorProfile",
+      "type": "object",
+      "description": "Stores specific profile details for a mentor user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MentorProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity. (Relationship: UserProfile 1:1 MentorProfile)"
+        },
+        "college": {
+          "type": "string",
+          "description": "The college or university the mentor attended or is affiliated with."
+        },
+        "major": {
+          "type": "string",
+          "description": "The mentor's major field of study."
+        },
+        "introVideoUrl": {
+          "type": "string",
+          "description": "URL to an optional introductory video by the mentor.",
+          "format": "uri"
+        },
+        "expertiseTags": {
+          "type": "array",
+          "description": "A list of tags indicating the mentor's areas of expertise (e.g., 'Essay', 'Common App', 'SAT/ACT').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "baseSessionPriceInr": {
+          "type": "number",
+          "description": "The mentor's base price per session in Indian Rupees (INR)."
+        },
+        "baseSessionPriceUsd": {
+          "type": "number",
+          "description": "The mentor's base price per session in United States Dollars (USD)."
+        },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Indicates if the mentor's profile and credentials have been verified by the platform."
+        },
+        "verificationDocumentUrls": {
+          "type": "array",
+          "description": "URLs to optional verification documents provided by the mentor.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL to the mentor's profile picture.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description or bio of the mentor."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "college",
+        "major",
+        "expertiseTags",
+        "baseSessionPriceInr",
+        "baseSessionPriceUsd",
+        "isVerified",
+        "description"
+      ]
+    },
+    "MentorAvailabilitySlot": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MentorAvailabilitySlot",
+      "type": "object",
+      "description": "Represents a specific time slot when a mentor is available for a session.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MentorAvailabilitySlot entity."
+        },
+        "mentorId": {
+          "type": "string",
+          "description": "Reference to the MentorProfile entity. (Relationship: MentorProfile 1:N MentorAvailabilitySlot)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The start date and time of the availability slot.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end date and time of the availability slot.",
+          "format": "date-time"
+        },
+        "isBooked": {
+          "type": "boolean",
+          "description": "Indicates if this availability slot has been booked for a session."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the availability slot was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the availability slot was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "mentorId",
+        "startTime",
+        "endTime",
+        "isBooked",
+        "createdAt"
+      ]
+    },
+    "SessionBooking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SessionBooking",
+      "type": "object",
+      "description": "Records a payment transaction made by a student to book one or more mentorship sessions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SessionBooking entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity who made the booking. (Relationship: StudentProfile 1:N SessionBooking)"
+        },
+        "mentorId": {
+          "type": "string",
+          "description": "Reference to the MentorProfile entity for whom the sessions are booked. (Relationship: MentorProfile 1:N SessionBooking)"
+        },
+        "planType": {
+          "type": "string",
+          "description": "The type of booking plan (e.g., 'SingleSession' or 'MonthlyPack').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "numberOfSessions": {
+          "type": "number",
+          "description": "The total number of sessions included in this booking."
+        },
+        "amountPaidInr": {
+          "type": "number",
+          "description": "The total amount paid by the student in Indian Rupees (INR)."
+        },
+        "amountPaidUsd": {
+          "type": "number",
+          "description": "The total amount paid by the student in United States Dollars (USD)."
+        },
+        "platformFeeInr": {
+          "type": "number",
+          "description": "The platform's fee component of the payment in INR."
+        },
+        "platformFeeUsd": {
+          "type": "number",
+          "description": "The platform's fee component of the payment in USD."
+        },
+        "mentorPayoutInr": {
+          "type": "number",
+          "description": "The amount designated for the mentor from this booking in INR."
+        },
+        "mentorPayoutUsd": {
+          "type": "number",
+          "description": "The amount designated for the mentor from this booking in USD."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency of the transaction (INR or USD).",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paymentIntentId": {
+          "type": "string",
+          "description": "The identifier from the payment gateway (Stripe, Razorpay) for this transaction."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the payment booking (e.g., 'Pending', 'Completed', 'Failed', 'Refunded').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the booking was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the booking was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "mentorId",
+        "planType",
+        "numberOfSessions",
+        "amountPaidInr",
+        "amountPaidUsd",
+        "platformFeeInr",
+        "platformFeeUsd",
+        "mentorPayoutInr",
+        "mentorPayoutUsd",
+        "currency",
+        "paymentIntentId",
+        "status",
+        "createdAt"
+      ]
+    },
+    "MentorshipSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MentorshipSession",
+      "type": "object",
+      "description": "Represents a single scheduled mentorship session between a student and a mentor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MentorshipSession entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity attending the session. (Relationship: StudentProfile 1:N MentorshipSession)"
+        },
+        "mentorId": {
+          "type": "string",
+          "description": "Reference to the MentorProfile entity conducting the session. (Relationship: MentorProfile 1:N MentorshipSession)"
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Reference to the SessionBooking entity this session belongs to (if part of a package). (Relationship: SessionBooking 1:N MentorshipSession)"
+        },
+        "availabilitySlotId": {
+          "type": "string",
+          "description": "Reference to the MentorAvailabilitySlot entity used for this session. (Relationship: MentorAvailabilitySlot 1:1 MentorshipSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The scheduled start date and time of the session.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The scheduled end date and time of the session.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the session (e.g., 'Scheduled', 'Completed', 'Canceled').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "meetingLink": {
+          "type": "string",
+          "description": "The URL for the virtual meeting session.",
+          "format": "uri"
+        },
+        "sessionNotes": {
+          "type": "string",
+          "description": "Optional notes taken during or after the session by the mentor or student."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the session was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the session was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "mentorId",
+        "availabilitySlotId",
+        "startTime",
+        "endTime",
+        "status",
+        "createdAt"
+      ]
+    },
+    "RatingAndReview": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RatingAndReview",
+      "type": "object",
+      "description": "Stores a rating and an optional review provided by a student for a mentor after a session.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RatingAndReview entity."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Reference to the MentorshipSession for which the rating was given. (Relationship: MentorshipSession 1:1 RatingAndReview)"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity who provided the rating. (Relationship: StudentProfile 1:N RatingAndReview)"
+        },
+        "mentorId": {
+          "type": "string",
+          "description": "Reference to the MentorProfile entity who received the rating. (Relationship: MentorProfile 1:N RatingAndReview)"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The rating score given (e.g., 1 to 5 stars)."
+        },
+        "reviewText": {
+          "type": "string",
+          "description": "Optional textual review or feedback provided by the student."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the rating and review were submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sessionId",
+        "studentId",
+        "mentorId",
+        "rating",
+        "createdAt"
+      ]
+    },
+    "ChatConversation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatConversation",
+      "type": "object",
+      "description": "Represents a one-to-one chat conversation channel between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatConversation entity."
+        },
+        "participantUserIds": {
+          "type": "array",
+          "description": "An array of UserProfile IDs participating in this conversation (always exactly two). (Relationship: UserProfile N:N ChatConversation)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the conversation was initiated.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the conversation had its last message or update.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "participantUserIds",
+        "createdAt"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents an End-to-End Encrypted message sent within a chat conversation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatMessage entity."
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Reference to the ChatConversation this message belongs to. (Relationship: ChatConversation 1:N ChatMessage)"
+        },
+        "senderUserId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity who sent the message. (Relationship: UserProfile 1:N ChatMessage)"
+        },
+        "ciphertext": {
+          "type": "string",
+          "description": "The End-to-End Encrypted content of the message."
+        },
+        "metadata": {
+          "type": "string",
+          "description": "Additional metadata about the message, such as message type (text, attachment), reactions, or typing indicators."
+        },
+        "sentAt": {
+          "type": "string",
+          "description": "Timestamp when the message was sent.",
+          "format": "date-time"
+        },
+        "readAt": {
+          "type": "string",
+          "description": "Timestamp when the message was marked as read by the recipient.",
+          "format": "date-time"
+        },
+        "isReported": {
+          "type": "boolean",
+          "description": "Indicates if this message has been reported for moderation."
+        },
+        "reportedExcerpt": {
+          "type": "string",
+          "description": "A decrypted excerpt of the message provided by the user if it was reported for moderation."
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "senderUserId",
+        "ciphertext",
+        "metadata",
+        "sentAt"
+      ]
+    },
+    "Attachment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Attachment",
+      "type": "object",
+      "description": "Represents a file uploaded to the platform, such as documents, essays, or intro videos.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Attachment entity."
+        },
+        "uploaderUserId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity who uploaded the attachment. (Relationship: UserProfile 1:N Attachment)"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "The original name of the uploaded file."
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "The URL where the file is stored (e.g., Supabase Storage).",
+          "format": "uri"
+        },
+        "fileType": {
+          "type": "string",
+          "description": "The MIME type or file extension (e.g., 'application/pdf', 'image/png')."
+        },
+        "sizeInBytes": {
+          "type": "number",
+          "description": "The size of the file in bytes."
+        },
+        "uploadedAt": {
+          "type": "string",
+          "description": "Timestamp when the file was uploaded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uploaderUserId",
+        "fileName",
+        "fileUrl",
+        "fileType",
+        "sizeInBytes",
+        "uploadedAt"
+      ]
+    },
+    "ApplicationPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ApplicationPlan",
+      "type": "object",
+      "description": "Represents a student's plan for a specific application (e.g., scholarship, internship, college admission).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ApplicationPlan entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity associated with this application plan. (Relationship: StudentProfile 1:N ApplicationPlan)"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of application this plan is for (e.g., 'Scholarship', 'Internship', 'Admission', 'Competition', 'Exchange Program').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string",
+          "description": "The name or title of the application (e.g., 'Stanford University Application', 'Loran Scholarship')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description or overview of the application."
+        },
+        "deadline": {
+          "type": "string",
+          "description": "The submission deadline for this application.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the application (e.g., 'Not started', 'In progress', 'Submitted', 'Decision').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "externalUrl": {
+          "type": "string",
+          "description": "URL to the official application portal or information page.",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the application plan was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the application plan was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "type",
+        "name",
+        "status",
+        "createdAt"
+      ]
+    },
+    "ApplicationStep": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ApplicationStep",
+      "type": "object",
+      "description": "Defines a single step or task within an ApplicationPlan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ApplicationStep entity."
+        },
+        "applicationPlanId": {
+          "type": "string",
+          "description": "Reference to the ApplicationPlan this step belongs to. (Relationship: ApplicationPlan 1:N ApplicationStep)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or name of the application step."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of what needs to be done for this step."
+        },
+        "isCompleted": {
+          "type": "boolean",
+          "description": "Indicates if this application step has been completed."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "An optional due date for completing this step.",
+          "format": "date-time"
+        },
+        "order": {
+          "type": "number",
+          "description": "The sequential order of this step within the application plan."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the application step was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the application step was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "applicationPlanId",
+        "title",
+        "isCompleted",
+        "order",
+        "createdAt"
+      ]
+    },
+    "ApplicationDocument": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ApplicationDocument",
+      "type": "object",
+      "description": "Tracks required documents for an ApplicationPlan, including their status and links to uploaded files.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ApplicationDocument entity."
+        },
+        "applicationPlanId": {
+          "type": "string",
+          "description": "Reference to the ApplicationPlan this document belongs to. (Relationship: ApplicationPlan 1:N ApplicationDocument)"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity who owns this document. (Relationship: StudentProfile 1:N ApplicationDocument)"
+        },
+        "documentType": {
+          "type": "string",
+          "description": "The type of document (e.g., 'Transcript', 'Essay', 'LOR', 'Financials', 'Portfolio').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string",
+          "description": "A descriptive title for the document (e.g., 'Common App Essay', 'High School Transcript')."
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "URL to the actual uploaded document file (can reference an Attachment or direct upload).",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the document (e.g., 'Pending', 'Uploaded', 'Reviewed').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional description or requirements for the document."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the document entry was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the document entry was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "applicationPlanId",
+        "studentId",
+        "documentType",
+        "title",
+        "status",
+        "createdAt"
+      ]
+    },
+    "ScholarshipOpportunity": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ScholarshipOpportunity",
+      "type": "object",
+      "description": "Defines the details of a scholarship opportunity available to students.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ScholarshipOpportunity entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the scholarship."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the scholarship."
+        },
+        "externalUrl": {
+          "type": "string",
+          "description": "URL to the official scholarship website or application page.",
+          "format": "uri"
+        },
+        "deadline": {
+          "type": "string",
+          "description": "The application deadline for the scholarship.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the scholarship award."
+        },
+        "eligibilityCriteria": {
+          "type": "string",
+          "description": "A comprehensive description of the eligibility requirements for the scholarship."
+        },
+        "tags": {
+          "type": "array",
+          "description": "A list of tags categorizing the scholarship (e.g., 'Need-based', 'Merit', 'Country-specific').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "countryEligibility": {
+          "type": "array",
+          "description": "A list of countries whose citizens are eligible for the scholarship.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gradeEligibility": {
+          "type": "array",
+          "description": "A list of academic grade levels eligible for the scholarship.",
+          "items": {
+            "type": "number"
+          }
+        },
+        "gpaRequirement": {
+          "type": "number",
+          "description": "The minimum GPA requirement for the scholarship."
+        },
+        "demographicsEligibility": {
+          "type": "string",
+          "description": "Description of any demographic-based eligibility (e.g., gender, income, specific minority groups)."
+        },
+        "careerInterestsEligibility": {
+          "type": "array",
+          "description": "A list of career interests or majors that are eligible for the scholarship.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "specialSkillsEligibility": {
+          "type": "array",
+          "description": "A list of special skills or extracurricular activities that make an applicant eligible.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string",
+          "description": "The source from which this scholarship opportunity data was obtained (e.g., 'API', 'Seeded')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the scholarship opportunity was added to the platform.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the scholarship opportunity was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "externalUrl",
+        "deadline",
+        "eligibilityCriteria",
+        "source",
+        "createdAt"
+      ]
+    },
+    "StudentScholarshipApplication": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentScholarshipApplication",
+      "type": "object",
+      "description": "Records a student's engagement and progress with a specific scholarship opportunity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudentScholarshipApplication entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity applying for the scholarship. (Relationship: StudentProfile 1:N StudentScholarshipApplication)"
+        },
+        "scholarshipId": {
+          "type": "string",
+          "description": "Reference to the ScholarshipOpportunity entity being applied for. (Relationship: ScholarshipOpportunity 1:N StudentScholarshipApplication)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the student's application for this scholarship (e.g., 'Not started', 'In progress', 'Submitted', 'Decision').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fitScore": {
+          "type": "number",
+          "description": "An AI-predicted score indicating how well the student matches this scholarship."
+        },
+        "fitReasons": {
+          "type": "array",
+          "description": "A list of AI-generated reasons explaining the student's fit for the scholarship.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "currentProgress": {
+          "type": "number",
+          "description": "A percentage representing the student's overall progress on this specific scholarship application (0-100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the student started tracking this scholarship application.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the scholarship application progress was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "scholarshipId",
+        "status",
+        "currentProgress",
+        "createdAt"
+      ]
+    },
+    "RecommendationRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RecommendationRequest",
+      "type": "object",
+      "description": "Tracks requests sent to recommenders for Letters of Recommendation (LORs) for a student's application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RecommendationRequest entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity requesting the recommendation. (Relationship: StudentProfile 1:N RecommendationRequest)"
+        },
+        "applicationPlanId": {
+          "type": "string",
+          "description": "Reference to the ApplicationPlan this recommendation is for. (Relationship: ApplicationPlan 1:N RecommendationRequest)"
+        },
+        "recommenderEmail": {
+          "type": "string",
+          "description": "The email address of the recommender.",
+          "format": "email"
+        },
+        "recommenderName": {
+          "type": "string",
+          "description": "The full name of the recommender."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the recommendation request (e.g., 'Pending', 'Sent', 'Received', 'Declined').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The requested due date for the recommendation to be submitted.",
+          "format": "date-time"
+        },
+        "messageToRecommender": {
+          "type": "string",
+          "description": "Optional custom message included in the recommendation request to the recommender."
+        },
+        "reminderCount": {
+          "type": "number",
+          "description": "The number of reminder emails sent to the recommender."
+        },
+        "lastReminderSentAt": {
+          "type": "string",
+          "description": "Timestamp when the last reminder was sent to the recommender.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the recommendation request was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the recommendation request was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "applicationPlanId",
+        "recommenderEmail",
+        "recommenderName",
+        "status",
+        "createdAt"
+      ]
+    },
+    "FinancialPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FinancialPlan",
+      "type": "object",
+      "description": "Helps students and families plan for college finances, including costs, funding gaps, and tracking financial aid forms.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the FinancialPlan entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity this financial plan belongs to. (Relationship: StudentProfile 1:N FinancialPlan)"
+        },
+        "country": {
+          "type": "string",
+          "description": "The student's country, used for country-specific financial planning."
+        },
+        "incomeLevel": {
+          "type": "string",
+          "description": "The family's income level, used for financial aid estimations."
+        },
+        "estimatedTuition": {
+          "type": "number",
+          "description": "Estimated tuition costs for target institutions."
+        },
+        "estimatedLivingCosts": {
+          "type": "number",
+          "description": "Estimated living expenses (housing, food, etc.)."
+        },
+        "estimatedVisaCosts": {
+          "type": "number",
+          "description": "Estimated costs associated with visa applications, especially for international students."
+        },
+        "fundingGap": {
+          "type": "number",
+          "description": "Calculated difference between total estimated costs and available funds/scholarships."
+        },
+        "paymentPlanSuggestions": {
+          "type": "array",
+          "description": "Suggestions for potential payment plans or financing options.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fafsaStatus": {
+          "type": "string",
+          "description": "Status of the FAFSA (Free Application for Federal Student Aid) application for US students (e.g., 'Not Started', 'In Progress', 'Submitted').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cssProfileStatus": {
+          "type": "string",
+          "description": "Status of the CSS Profile application for US students (e.g., 'Not Started', 'In Progress', 'Submitted').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the financial plan was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the financial plan was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "country",
+        "incomeLevel",
+        "createdAt"
+      ]
+    },
+    "OpportunityListing": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OpportunityListing",
+      "type": "object",
+      "description": "Lists various opportunities beyond traditional college applications, such as competitions, internships, and summer programs.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OpportunityListing entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or name of the opportunity."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the opportunity."
+        },
+        "type": {
+          "type": "string",
+          "description": "The category of the opportunity (e.g., 'Competition', 'Research Internship', 'Summer Program', 'Volunteering', 'Paid Internship').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "externalUrl": {
+          "type": "string",
+          "description": "URL to the official website or application page for the opportunity.",
+          "format": "uri"
+        },
+        "deadline": {
+          "type": "string",
+          "description": "The application deadline for the opportunity.",
+          "format": "date-time"
+        },
+        "gradeEligibility": {
+          "type": "array",
+          "description": "A list of academic grade levels eligible for this opportunity.",
+          "items": {
+            "type": "number"
+          }
+        },
+        "timeCommitment": {
+          "type": "string",
+          "description": "Estimated time commitment required for the opportunity (e.g., 'Low', 'Medium', 'High')."
+        },
+        "tags": {
+          "type": "array",
+          "description": "A list of tags categorizing the opportunity (e.g., 'STEM', 'Leadership', 'Creative').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the opportunity was added to the platform.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the opportunity was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "type",
+        "externalUrl",
+        "createdAt"
+      ]
+    },
+    "StudentOpportunityApplication": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentOpportunityApplication",
+      "type": "object",
+      "description": "Tracks a student's interest in and application progress for a specific opportunity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudentOpportunityApplication entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity associated with this application. (Relationship: StudentProfile 1:N StudentOpportunityApplication)"
+        },
+        "opportunityListingId": {
+          "type": "string",
+          "description": "Reference to the OpportunityListing entity the student is applying for. (Relationship: OpportunityListing 1:N StudentOpportunityApplication)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the student's engagement with this opportunity (e.g., 'Interested', 'Applied', 'Accepted', 'Rejected', 'Completed').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes from the student regarding their application or interest in this opportunity."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the student's application record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the student's application record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "opportunityListingId",
+        "status",
+        "createdAt"
+      ]
+    },
+    "StudentTask": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentTask",
+      "type": "object",
+      "description": "Represents a dynamic task assigned to or created by a student, related to their academic or application journey.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudentTask entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity this task is assigned to. (Relationship: StudentProfile 1:N StudentTask)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or short description of the task."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the task."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The due date for completing the task.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the task (e.g., 'To Do', 'In Progress', 'Completed', 'Canceled').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priority": {
+          "type": "string",
+          "description": "The priority level of the task (e.g., 'Low', 'Medium', 'High').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "generatedByAi": {
+          "type": "boolean",
+          "description": "Indicates if this task was automatically generated by an AI feature."
+        },
+        "source": {
+          "type": "string",
+          "description": "The source or context from which the task originated (e.g., 'Timeline', 'AI Generator', 'Manual')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the task was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the task was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "title",
+        "status",
+        "generatedByAi",
+        "createdAt"
+      ]
+    },
+    "CollegeReadinessScore": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CollegeReadinessScore",
+      "type": "object",
+      "description": "Stores a student's college readiness assessment scores across various categories, along with dynamic tips.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CollegeReadinessScore entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity for whom the scores are calculated. (Relationship: StudentProfile 1:N CollegeReadinessScore)"
+        },
+        "academicsScore": {
+          "type": "number",
+          "description": "A score representing the student's academic readiness."
+        },
+        "ecsScore": {
+          "type": "number",
+          "description": "A score representing the strength of the student's extracurricular activities."
+        },
+        "essaysScore": {
+          "type": "number",
+          "description": "A score reflecting the quality and completeness of the student's essays."
+        },
+        "scholarshipsScore": {
+          "type": "number",
+          "description": "A score related to the student's scholarship application progress and success."
+        },
+        "collegeSpecificScore": {
+          "type": "number",
+          "description": "A score indicating readiness for specific college requirements."
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "The cumulative overall college readiness score."
+        },
+        "tips": {
+          "type": "array",
+          "description": "Dynamic tips and recommendations based on the student's readiness scores and progress.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the readiness score was calculated.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the readiness score was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "academicsScore",
+        "ecsScore",
+        "essaysScore",
+        "scholarshipsScore",
+        "collegeSpecificScore",
+        "overallScore",
+        "tips",
+        "createdAt"
+      ]
+    },
+    "AcademicMilestone": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AcademicMilestone",
+      "type": "object",
+      "description": "Represents key academic milestones or events for a student, viewable in a year-based timeline.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AcademicMilestone entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity this milestone belongs to. (Relationship: StudentProfile 1:N AcademicMilestone)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or name of the academic milestone."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the milestone or event."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of milestone (e.g., 'GradeMilestone', 'TestPreparation', 'ScholarshipWindow', 'ApplicationDeadline', 'Other').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "date": {
+          "type": "string",
+          "description": "The specific date or deadline associated with the milestone.",
+          "format": "date-time"
+        },
+        "academicYear": {
+          "type": "number",
+          "description": "The academic year (e.g., 9, 10, 11, 12) this milestone is relevant for."
+        },
+        "isCompleted": {
+          "type": "boolean",
+          "description": "Indicates if this academic milestone has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the milestone was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the milestone was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "title",
+        "type",
+        "date",
+        "academicYear",
+        "isCompleted",
+        "createdAt"
+      ]
+    },
+    "AcceptanceSimulatorResult": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AcceptanceSimulatorResult",
+      "type": "object",
+      "description": "Stores the results of the AI-powered college acceptance probability simulator for a student and a specific college.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AcceptanceSimulatorResult entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the StudentProfile entity who ran the simulation. (Relationship: StudentProfile 1:N AcceptanceSimulatorResult)"
+        },
+        "collegeName": {
+          "type": "string",
+          "description": "The name of the college for which the simulation was run."
+        },
+        "gpaInput": {
+          "type": "number",
+          "description": "The GPA input used for the simulation."
+        },
+        "testScoresInput": {
+          "type": "string",
+          "description": "A textual representation of test scores (e.g., 'SAT 1450', 'ACT 32') used for the simulation."
+        },
+        "ecsInput": {
+          "type": "string",
+          "description": "A summary of extracurricular activities input for the simulation."
+        },
+        "essaysInput": {
+          "type": "string",
+          "description": "A summary or perceived quality of essays input for the simulation."
+        },
+        "plannerCompletenessInput": {
+          "type": "number",
+          "description": "The completeness percentage of the student's application planner used for the simulation."
+        },
+        "probabilityScore": {
+          "type": "number",
+          "description": "The calculated probability score (0-100%) of acceptance."
+        },
+        "category": {
+          "type": "string",
+          "description": "The classification of the college based on probability (e.g., 'Reach', 'Match', 'Safety').",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nextBestActions": {
+          "type": "array",
+          "description": "A list of suggested actions to boost the acceptance probability.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "simulatedAt": {
+          "type": "string",
+          "description": "Timestamp when the simulation was performed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "collegeName",
+        "gpaInput",
+        "testScoresInput",
+        "ecsInput",
+        "essaysInput",
+        "plannerCompletenessInput",
+        "probabilityScore",
+        "category",
+        "nextBestActions",
+        "simulatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores core user profile data. Access is strictly limited to the authenticated user matching 'userId'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/studentProfile",
+        "definition": {
+          "entityName": "StudentProfile",
+          "schema": {
+            "$ref": "#/backend/entities/StudentProfile"
+          },
+          "description": "Stores specific profile details for a student user. Accessible only by the owning student. Includes denormalized 'userId' matching the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the student, matching Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/mentorProfile",
+        "definition": {
+          "entityName": "MentorProfile",
+          "schema": {
+            "$ref": "#/backend/entities/MentorProfile"
+          },
+          "description": "Stores specific profile details for a mentor user. Accessible only by the owning mentor. Includes denormalized 'userId' matching the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the mentor, matching Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{mentorId}/mentorProfile/availabilitySlots/{slotId}",
+        "definition": {
+          "entityName": "MentorAvailabilitySlot",
+          "schema": {
+            "$ref": "#/backend/entities/MentorAvailabilitySlot"
+          },
+          "description": "Stores a mentor's availability slot. Write access restricted to the owning mentor. Read access for all users for available slots, but full read for the owning mentor. Includes denormalized 'mentorId' for authorization independence.",
+          "params": [
+            {
+              "name": "mentorId",
+              "description": "The unique ID of the mentor who owns this availability slot."
+            },
+            {
+              "name": "slotId",
+              "description": "The unique ID of the availability slot."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/sessionBookings/{bookingId}",
+        "definition": {
+          "entityName": "SessionBooking",
+          "schema": {
+            "$ref": "#/backend/entities/SessionBooking"
+          },
+          "description": "Records a payment transaction for mentorship sessions. Accessible by both the student and mentor involved. Includes denormalized 'studentId' and 'mentorId' for authorization independence.",
+          "params": [
+            {
+              "name": "bookingId",
+              "description": "The unique ID of the session booking."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/mentorshipSessions/{sessionId}",
+        "definition": {
+          "entityName": "MentorshipSession",
+          "schema": {
+            "$ref": "#/backend/entities/MentorshipSession"
+          },
+          "description": "Represents a single scheduled mentorship session. Accessible by both the student and mentor involved. Includes denormalized 'studentId' and 'mentorId' for authorization independence.",
+          "params": [
+            {
+              "name": "sessionId",
+              "description": "The unique ID of the mentorship session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/ratingsAndReviews/{reviewId}",
+        "definition": {
+          "entityName": "RatingAndReview",
+          "schema": {
+            "$ref": "#/backend/entities/RatingAndReview"
+          },
+          "description": "Stores ratings and reviews for mentors. Write access is restricted to the student who attended the session. Read access is public for displaying mentor ratings. Includes denormalized 'studentId' and 'mentorId' for authorization independence.",
+          "params": [
+            {
+              "name": "reviewId",
+              "description": "The unique ID of the rating and review."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chatConversations/{conversationId}",
+        "definition": {
+          "entityName": "ChatConversation",
+          "schema": {
+            "$ref": "#/backend/entities/ChatConversation"
+          },
+          "description": "Represents a one-to-one chat conversation. Accessible only by the two participants. Includes denormalized 'participantUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "conversationId",
+              "description": "The unique ID of the chat conversation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chatConversations/{conversationId}/messages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "End-to-End Encrypted messages within a conversation. Accessible by conversation participants. Sender 'senderUserId' is denormalized.",
+          "params": [
+            {
+              "name": "conversationId",
+              "description": "The unique ID of the parent chat conversation."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique ID of the chat message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/attachments/{attachmentId}",
+        "definition": {
+          "entityName": "Attachment",
+          "schema": {
+            "$ref": "#/backend/entities/Attachment"
+          },
+          "description": "Stores metadata for uploaded files. Access restricted to the uploader. Includes denormalized 'uploaderUserId' for authorization independence. Supabase Storage RLS will control actual file access.",
+          "params": [
+            {
+              "name": "attachmentId",
+              "description": "The unique ID of the attachment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/applicationPlans/{planId}",
+        "definition": {
+          "entityName": "ApplicationPlan",
+          "schema": {
+            "$ref": "#/backend/entities/ApplicationPlan"
+          },
+          "description": "A student's plan for a specific application. Accessible only by the owning student. Includes denormalized 'studentId' matching the path for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who owns this application plan."
+            },
+            {
+              "name": "planId",
+              "description": "The unique ID of the application plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/applicationPlans/{planId}/steps/{stepId}",
+        "definition": {
+          "entityName": "ApplicationStep",
+          "schema": {
+            "$ref": "#/backend/entities/ApplicationStep"
+          },
+          "description": "A single step or task within an ApplicationPlan. Accessible only by the owning student. Includes denormalized 'studentId' and 'applicationPlanId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who owns this application step."
+            },
+            {
+              "name": "planId",
+              "description": "The unique ID of the parent application plan."
+            },
+            {
+              "name": "stepId",
+              "description": "The unique ID of the application step."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/applicationPlans/{planId}/documents/{docId}",
+        "definition": {
+          "entityName": "ApplicationDocument",
+          "schema": {
+            "$ref": "#/backend/entities/ApplicationDocument"
+          },
+          "description": "Tracks required documents for an ApplicationPlan. Accessible only by the owning student. Includes denormalized 'studentId' and 'applicationPlanId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who owns this document."
+            },
+            {
+              "name": "planId",
+              "description": "The unique ID of the parent application plan."
+            },
+            {
+              "name": "docId",
+              "description": "The unique ID of the application document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/scholarshipOpportunities/{opportunityId}",
+        "definition": {
+          "entityName": "ScholarshipOpportunity",
+          "schema": {
+            "$ref": "#/backend/entities/ScholarshipOpportunity"
+          },
+          "description": "Details of scholarship opportunities. Publicly readable.",
+          "params": [
+            {
+              "name": "opportunityId",
+              "description": "The unique ID of the scholarship opportunity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/scholarshipApplications/{applicationId}",
+        "definition": {
+          "entityName": "StudentScholarshipApplication",
+          "schema": {
+            "$ref": "#/backend/entities/StudentScholarshipApplication"
+          },
+          "description": "Records a student's progress with a scholarship. Accessible only by the owning student. Includes denormalized 'studentId' and 'scholarshipId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student applying for the scholarship."
+            },
+            {
+              "name": "applicationId",
+              "description": "The unique ID of the student's scholarship application instance."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/applicationPlans/{planId}/recommendationRequests/{requestId}",
+        "definition": {
+          "entityName": "RecommendationRequest",
+          "schema": {
+            "$ref": "#/backend/entities/RecommendationRequest"
+          },
+          "description": "Tracks LOR requests. Accessible only by the owning student. Includes denormalized 'studentId' and 'applicationPlanId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who requested the recommendation."
+            },
+            {
+              "name": "planId",
+              "description": "The unique ID of the parent application plan."
+            },
+            {
+              "name": "requestId",
+              "description": "The unique ID of the recommendation request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/financialPlan",
+        "definition": {
+          "entityName": "FinancialPlan",
+          "schema": {
+            "$ref": "#/backend/entities/FinancialPlan"
+          },
+          "description": "Helps students plan college finances. Accessible only by the owning student. Includes denormalized 'studentId' matching the path for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who owns this financial plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/opportunityListings/{listingId}",
+        "definition": {
+          "entityName": "OpportunityListing",
+          "schema": {
+            "$ref": "#/backend/entities/OpportunityListing"
+          },
+          "description": "Lists various opportunities (competitions, internships, etc.). Publicly readable.",
+          "params": [
+            {
+              "name": "listingId",
+              "description": "The unique ID of the opportunity listing."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/opportunityApplications/{applicationId}",
+        "definition": {
+          "entityName": "StudentOpportunityApplication",
+          "schema": {
+            "$ref": "#/backend/entities/StudentOpportunityApplication"
+          },
+          "description": "Tracks a student's application progress for an opportunity. Accessible only by the owning student. Includes denormalized 'studentId' and 'opportunityListingId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student associated with this application."
+            },
+            {
+              "name": "applicationId",
+              "description": "The unique ID of the student's opportunity application."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "StudentTask",
+          "schema": {
+            "$ref": "#/backend/entities/StudentTask"
+          },
+          "description": "Represents dynamic tasks for a student. Accessible only by the owning student. Includes denormalized 'studentId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who owns this task."
+            },
+            {
+              "name": "taskId",
+              "description": "The unique ID of the student task."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/collegeReadinessScore",
+        "definition": {
+          "entityName": "CollegeReadinessScore",
+          "schema": {
+            "$ref": "#/backend/entities/CollegeReadinessScore"
+          },
+          "description": "Stores a student's college readiness assessment scores. Accessible only by the owning student. Includes denormalized 'studentId' matching the path for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student for whom the scores are calculated."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/academicMilestones/{milestoneId}",
+        "definition": {
+          "entityName": "AcademicMilestone",
+          "schema": {
+            "$ref": "#/backend/entities/AcademicMilestone"
+          },
+          "description": "Represents key academic milestones for a student. Accessible only by the owning student. Includes denormalized 'studentId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who owns this milestone."
+            },
+            {
+              "name": "milestoneId",
+              "description": "The unique ID of the academic milestone."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{studentId}/acceptanceSimulatorResults/{resultId}",
+        "definition": {
+          "entityName": "AcceptanceSimulatorResult",
+          "schema": {
+            "$ref": "#/backend/entities/AcceptanceSimulatorResult"
+          },
+          "description": "Stores the results of college acceptance simulations. Accessible only by the owning student. Includes denormalized 'studentId' for authorization independence.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student who ran the simulation."
+            },
+            {
+              "name": "resultId",
+              "description": "The unique ID of the acceptance simulator result."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Dedicated collection for administrative roles. The presence of a document for a 'userId' indicates admin privileges. Used for Database Access Control (DBAC).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user with administrative privileges."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to strictly adhere to the CORE DESIGN PRINCIPLES, especially Authorization Independence, Structural Segregation, and Query as Permission (QAP). This ensures robust security rules that are simple to write and debug.\n\n**Authorization Independence via Denormalization:**\n*   **User-Owned Data:** For all entities nested under a user's path (e.g., `/users/{userId}/applicationPlans/{planId}`), the `userId` is explicitly denormalized within the document itself. This allows Firestore Security Rules to directly compare `request.auth.uid` with `resource.data.userId` without needing to perform a `get()` operation on a parent document. This is critical for supporting atomic writes and transactions without breaking security.\n*   **Collaborative Data:** For entities like `ChatConversation`, a `participantUserIds` array is denormalized within the conversation document. Rules can check `request.auth.uid in resource.data.participantUserIds` directly. For related subcollections like `ChatMessage`, the `senderUserId` is denormalized, and access is implicitly granted if the user is a participant of the parent conversation (which is checked at the collection group level or via direct path access).\n*   **Shared Top-Level Data:** Entities like `SessionBooking` and `MentorshipSession`, which involve two distinct user roles (student and mentor), are placed in top-level collections. These documents explicitly denormalize both `studentId` and `mentorId`. This allows rules to authorize access by checking `request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.mentorId` directly on the document, maintaining authorization independence.\n\n**Structural Segregation (QAPs - Queries Are Not Filters):**\n*   **Private User Data:** All private data belonging to a student or mentor is stored in subcollections under their respective `/users/{userId}` path (e.g., `/users/{studentId}/applicationPlans`). This structure inherently enforces ownership, allowing rules to simply check `request.auth.uid == studentId` (from the path wildcard) for read/write access. This prevents accidental exposure and simplifies `list` operations, as a user can only query their own tree of data.\n*   **Public Data:** Publicly browsable entities like `ScholarshipOpportunity` and `OpportunityListing` are stored in top-level collections with public read access. This segregation prevents mixing public and private data in a single collection, simplifying rules and preventing QAP violations where sensitive fields might be accidentally exposed if filtering isn't perfect.\n*   **Role-Based Access:** Global administrative roles are managed via an existence-based collection (`/roles_admin/{userId}`), enabling quick and efficient DBAC checks without custom claims. Mentor availability slots (`/users/{mentorId}/mentorProfile/availabilitySlots/{slotId}`) are structured such that mentors have full control over their slots, while students can list and read available slots, ensuring QAP adherence by defining clear access patterns.\n\nThis design prioritizes explicit ownership, denormalization of authorization fields, and clear structural separation to create a highly secure, scalable, and auditable Firestore database that directly supports the security rule requirements and the application's core features."
+  }
+}

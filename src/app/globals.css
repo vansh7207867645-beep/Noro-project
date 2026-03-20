@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 13% 8%; /* #0F1115 */
+    --foreground: 0 0% 98%;
+
+    --card: 220 13% 11%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 220 13% 5%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 45 53% 54%; /* #C7A84A */
+    --primary-foreground: 220 13% 10%;
+
+    --secondary: 195 53% 20%; /* Deep Teal */
+    --secondary-foreground: 0 0% 98%;
+    
+    --muted: 220 13% 20%;
+    --muted-foreground: 220 13% 65%;
+
+    --accent: 220 13% 20%;
+    --accent-foreground: 45 53% 54%;
+
+    --destructive: 0 63% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 13% 20%;
+    --input: 220 13% 20%;
+    --ring: 45 53% 54%;
+    
+    --radius: 0.5rem;
+  }
+}
+ 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground/90;
+    line-height: 1.75;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-foreground font-headline tracking-tight;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+    /* General Animations */
+    .animate-fade-in-up {
+        animation: fade-in-up 0.8s ease-in-out forwards;
+        opacity: 0;
+    }
+    
+    .animate-ping-slow-once {
+      animation: ping-slow-once 1.5s cubic-bezier(0, 0, 0.2, 1) forwards;
+    }
+
+    /* Global Card Hover Effect */
+    .premium-card {
+        @apply transition-all duration-300;
+    }
+    .premium-card:hover {
+        @apply -translate-y-1 shadow-lg border-primary/30;
+    }
+
+    /* Nav Link Underline Effect */
+    .animated-underline {
+        @apply relative;
+    }
+    .animated-underline::after {
+        content: '';
+        @apply absolute bottom-0 left-0 h-[2px] w-full bg-primary origin-left scale-x-0 transition-transform duration-300 ease-out;
+    }
+    .animated-underline:hover::after {
+        @apply scale-x-100;
+    }
+
+    /* Section Title Style */
+    .section-title {
+        @apply relative pb-2 mb-2;
+    }
+    .section-title::after {
+        content: '';
+        @apply absolute bottom-0 left-0 h-[2px] w-12 bg-primary;
+    }
+    
+    /* Backgrounds */
+    .micro-grid-background {
+      background-color: hsl(var(--background));
+      background-image:
+          linear-gradient(hsla(var(--primary), 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, hsla(var(--primary), 0.05) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+
+    .dark-gradient-background {
+        background-color: hsl(var(--background));
+        background-image: radial-gradient(ellipse 80% 80% at 50% -20%,rgba(120,119,198,0.3), transparent);
+    }
+    
+
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes ping-slow-once {
+      75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+}
+
+/* Print Styles from previous turn */
+@media print {
+  body {
+    background-color: white !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .printable-area, .printable-area * {
+    visibility: visible;
+  }
+  .printable-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0.5in;
+    margin: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .report-page {
+    page-break-after: always;
+    page-break-inside: avoid;
+    border: none !important;
+    box-shadow: none !important;
+    background-color: white !important;
+    color: black !important;
+    font-size: 10pt;
+  }
+  .report-page .card-header {
+      padding-bottom: 0.5rem;
+  }
+  .report-page .card-content {
+      padding-top: 1rem;
+  }
+  .report-page .grid {
+    grid-template-columns: 1fr !important;
+  }
+  .report-page h1, .report-page h2, .report-page h3, .report-page h4, .report-page p, .report-page span, .report-page div, .report-page li {
+    color: #333 !important;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+  .report-page .text-primary {
+    color: #DAA520 !important;
+  }
+  .report-page .text-muted-foreground {
+    color: #555 !important;
+  }
+  .report-page .bg-card, .report-page .bg-muted\/50, .report-page .bg-card\/50 {
+    background-color: #f9f9f9 !important;
+  }
+  .report-page .border {
+     border-color: #eee !important;
+   }
+  .report-page .section-title::after {
+    background-color: #F8C267 !important;
+  }
+  .report-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #DAA520;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+    background-color: #f8fafc;
+    padding: 1rem;
+    border-radius: 0.5rem;
+  }
+   /* Recharts print styles */
+  .report-page .recharts-wrapper, .report-page .recharts-surface {
+    width: 100% !important;
+  }
+  .report-page .recharts-legend-wrapper, .report-page .recharts-tooltip-wrapper {
+    display: none !important;
+  }
+  .report-page .recharts-text {
+    fill: #333 !important;
+  }
+  .report-page .recharts-polar-grid-concentric-polygon,
+  .report-page .recharts-polar-grid-concentric-circle,
+  .report-page .recharts-cartesian-grid-horizontal line,
+  .report-page .recharts-cartesian-grid-vertical line {
+    stroke: #e0e0e0 !important;
+  }
+  .report-page .recharts-polar-angle-axis-tick-value,
+  .report-page .recharts-cartesian-axis-tick-value {
+    fill: #555 !important;
+    font-size: 10px;
+  }
+  .report-page .recharts-radar .recharts-polygon, 
+  .report-page .recharts-line .recharts-line-curve {
+    stroke-width: 2 !important;
+  }
+  .report-page .recharts-radar-dot {
+      display: none;
+  }
+  .report-page svg, .report-page svg * {
+    color-adjust: exact !important;
+  }
+}
